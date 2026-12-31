@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#141416">
+  <link rel="icon" href="data:,">
+  <title>Cover Teaser</title>
+  <style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#141416;--line:#37373d;--ink:#f6f5f0;--muted:#b3b1bc;--lime:#ecfc91}
+[hidden]{display:none!important}
+body{margin:0 auto;width:min(100% - 64px,1000px);background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,a,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,a,select,.picker,input{cursor:pointer}
+button{border:0;background:transparent;padding:0}
+button:disabled,select:disabled,.locked,.locked input{cursor:default}
+button:disabled,.locked{opacity:.48}
+button:focus-visible,a:focus-visible,select:focus-visible,.picker:focus-within{outline:3px solid var(--lime);outline-offset:4px}
+svg{display:block;flex:none}
+svg[viewBox="0 0 24 24"]{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.brand,nav,.picker,.settings,.primary,.options,.spec,.progress{display:flex;align-items:center}
+header{height:82px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:700;gap:12px}
+nav{background:#242428;padding:3px;border-radius:12px}
+nav button{font-weight:600;font-size:13px;width:43px;min-height:32px;border-radius:9px;color:var(--muted)}
+nav button[aria-pressed=true]{background:#44444a;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);align-items:center;gap:8%;padding:clamp(28px,5vh,60px) 25px}
+.setup{min-width:0}
+h1{font-size:clamp(32px,3.8vw,46px);letter-spacing:-.045em;line-height:1.1;margin:0 0 14px;font-weight:680;text-wrap:balance}
+.lead{font-size:17px;color:var(--muted);max-width:39ch;margin:0 0 26px;line-height:1.5}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.picker{position:relative;gap:15px;min-height:86px;padding:14px 18px 14px 15px;border-radius:17px;background:#1f1f23;border:1px solid #3a3b41}
+.picker:not(.locked):hover{background:#27272c;border-color:#707074}
+.picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+.icon{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:13px;color:#d4beff;background:#353043}
+#pickAudio .icon{color:#ffb48e;background:#402d29}
+.file{flex:1;min-width:0}
+.file b,.file small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file b{font-size:16px;font-weight:610}
+.file small{font-size:13px;color:var(--muted);margin-top:3px}
+.plus{font-size:24px;color:var(--muted);line-height:1}
+.ready .plus{font-size:20px;color:var(--lime)}
+.settings,.options,.spec{justify-content:space-between}
+.settings{margin:20px 0;font-size:15px}
+select{background:#25252a;padding:9px 14px;border:1px solid #44444a;border-radius:10px;font-weight:560}
+.primary,.secondary{width:100%;min-height:54px;border-radius:14px;text-decoration:none;justify-content:center;gap:10px;font-size:17px;font-weight:660}
+.primary{color:#1a1d0e;background:var(--lime)}
+.primary:not(:disabled):hover{background:#f4ffba}
+.secondary{background:#303036}
+.options{margin-top:7px;gap:15px}
+.quiet{font-size:14px;min-height:42px;text-decoration:underline;text-underline-offset:4px;color:#e0e0e6;text-align:left}
+.quiet:not(:disabled):hover{color:var(--lime)}
+#status{margin:4px 0 0;min-height:43px;font-size:14px;line-height:1.48;color:var(--muted);overflow-wrap:anywhere}
+#status.error{color:#ffb8a2}
+.progress{gap:14px;margin:12px 0;min-height:26px;font-variant-numeric:tabular-nums}
+progress{accent-color:var(--lime);flex:1;height:9px;min-width:0}
+.stage{width:min(100%,324px);justify-self:center;align-self:center}
+.frame{position:relative;aspect-ratio:9/16;background:#222126;overflow:hidden;border-radius:21px;box-shadow:0 15px 44px #0004}
+canvas,video{display:block;width:100%;height:100%;object-fit:contain}
+.spec{margin:15px 5px 0;color:var(--muted);font:13px/1.4 ui-monospace,Consolas,monospace}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--muted);font-size:13px;gap:10px}
+footer svg[viewBox]{width:17px;height:17px}
+@media(min-width:761px) and (max-height:820px){.stage{width:min(100%,288px)}main{padding-block:26px}header{height:70px}}
+@media(max-width:760px){
+  body{width:min(100% - 36px,490px)}
+  header{height:68px}
+  .brand{gap:8px;font-size:18px}
+  main{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:28px 0}
+  .lead{font-size:15px;margin-bottom:20px}
+  .picker{padding:12px;gap:11px;min-height:76px}
+  .settings{margin:14px 0}
+  .file b{font-size:15px}
+  .file small,.spec{font-size:12px}
+  .icon{width:40px;height:42px}
+  .stage{width:min(100%,270px)}
+  .quiet{font-size:13px}
+  #status{min-height:0}
+  footer{align-items:flex-start}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ecfc91"/><path d="M7 14v4m4-8v12m5-16v20m5-15v10m4-7v4" stroke="#18181a" stroke-width="2.4" stroke-linecap="round"/></svg>Cover Teaser</div>
+    <nav aria-label="Language"><button type="button" id="ru" lang="ru">RU</button><button type="button" id="en" lang="en">EN</button></nav>
+  </header>
+  <main>
+    <section class="setup" aria-labelledby="headline">
+      <h1 id="headline" data-i="title">Make a video teaser</h1>
+      <p class="lead" data-i="lead">Pair a cover with the first 15 seconds of your audio.</p>
+      <div class="stack">
+        <label class="picker" id="pickCover">
+          <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg></span>
+          <span class="file"><b id="coverName">Cover image</b><small id="coverHint">JPG, PNG, WebP · 12 MB</small></span><span class="plus" aria-hidden="true">+</span>
+          <input type="file" id="cover" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" aria-describedby="coverHint">
+        </label>
+        <label class="picker" id="pickAudio">
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg></span>
+          <span class="file"><b id="audioName">Audio track</b><small id="audioHint">MP3, WAV, M4A · 64 MB</small></span><span class="plus" aria-hidden="true">+</span>
+          <input type="file" id="audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.opus,.ogg,.aac,.webm" aria-describedby="audioHint">
+        </label>
+      </div>
+      <div class="settings">
+        <label for="format" data-i="format">Video format</label>
+        <select id="format"><option value="auto" data-i="auto">Auto</option><option value="mp4">MP4</option><option value="webm">WebM</option></select>
+      </div>
+      <button id="create" class="primary" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg><span data-i="create">Create clip</span></button>
+      <div id="busy" hidden><div class="progress"><progress id="progress" max="1" value="0" aria-label="Progress"></progress><output id="percent">0%</output></div><button id="cancel" class="secondary" type="button" data-i="cancel">Cancel</button></div>
+      <a id="download" class="primary" hidden download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="saveLabel">Save</span></a>
+      <div class="options">
+        <button type="button" id="sample" class="quiet" data-i="sample">Use test files</button>
+        <button type="button" id="clear" class="quiet" data-i="clear" disabled>Reset</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="stage" aria-label="Video preview" id="stage">
+      <div class="frame"><canvas id="art" width="720" height="1280" aria-label="Cover preview"></canvas><video id="video" playsinline controls hidden preload="metadata"></video></div>
+      <div class="spec"><span>9:16</span><span>720 × 1280</span><span id="duration">≤ 15 s</span></div>
+    </section>
+  </main>
+  <footer>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+    <span data-i="privacy">Your files stay on this device. Use media you have permission to share.</span>
+  </footer>
+  <noscript>Enable JavaScript to create a clip. Для экспорта включите JavaScript.</noscript>
+  <script>
+  (() => {
+  'use strict';
+  /*!
+MIT License
+
+Copyright (c) 2026 tebrizquliyev89-hue
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const MAX_COVER_BYTES = 12 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 64 * 1024 * 1024;
+
+const WIDTH = 720;
+const HEIGHT = 1280;
+const FPS = 24;
+const MAX_SECONDS = 15;
+const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const AUDIO_FILENAME = /\.(?:mp3|wav|m4a|aac|ogg|oga|opus|webm|flac)$/i;
+const FORMATS = [
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4',
+  'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm',
+];
+
+class CoverTeaserError extends Error {
+           code                 ;
+  constructor(code                 ) {
+    super(code);
+    this.code = code;
+    this.name = 'CoverTeaserError';
+  }
+}
+
+function makeCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  return canvas;
+}
+
+function framePainter(canvas                   , image                                      , analyser              ) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const backdrop = makeCanvas();
+  const base = backdrop.getContext('2d', { alpha: false });
+  if (!ctx || !base) throw new CoverTeaserError('unsupported');
+
+  const iw = 'naturalWidth' in image ? image.naturalWidth : image.width;
+  const ih = 'naturalHeight' in image ? image.naturalHeight : image.height;
+  const fill = Math.max(WIDTH / iw, HEIGHT / ih);
+  base.fillStyle = '#141318';
+  base.fillRect(0, 0, WIDTH, HEIGHT);
+  base.globalAlpha = 0.4;
+  base.drawImage(image, (WIDTH - iw * fill) / 2, (HEIGHT - ih * fill) / 2, iw * fill, ih * fill);
+  base.globalAlpha = 1;
+  const shade = base.createLinearGradient(0, 0, 0, HEIGHT);
+  shade.addColorStop(0, 'rgba(11,10,14,.32)');
+  shade.addColorStop(0.55, 'rgba(11,10,14,.42)');
+  shade.addColorStop(1, 'rgba(11,10,14,.92)');
+  base.fillStyle = shade;
+  base.fillRect(0, 0, WIDTH, HEIGHT);
+  const fit = Math.min(622 / iw, 844 / ih);
+  const levels = new Uint8Array(analyser.frequencyBinCount);
+
+  return (fraction        ) => {
+    ctx.drawImage(backdrop, 0, 0);
+    const zoom = 1 + 0.035 * fraction;
+    const w = iw * fit * zoom;
+    const h = ih * fit * zoom;
+    const x = (WIDTH - w) / 2;
+    const y = HEIGHT * 0.456 - h / 2;
+    ctx.fillStyle = 'rgba(10,9,13,.4)';
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.drawImage(image, x, y, w, h);
+    analyser.getByteFrequencyData(levels);
+    ctx.fillStyle = '#ecd6ae';
+    for (let i = 0; i < 48; i++) {
+      const bin = Math.round(Math.pow(levels.length - 1, i / 47));
+      const bar = 3 + 62 * (levels[bin] ?? 0) / 255;
+      ctx.fillRect(122 + i * 10, 1128 - bar / 2, 5, bar);
+    }
+  };
+}
+
+/** Capability check only. Some devices still cannot start a supported encoder. */
+function canRecord(format               = 'auto')          {
+  return typeof AudioContext === 'function' && typeof MediaStream === 'function' &&
+    typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function' &&
+    typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function' &&
+    FORMATS.some(type => (format === 'auto' || type.startsWith('video/' + format)) &&
+      MediaRecorder.isTypeSupported(type));
+}
+
+function startRecorder(stream             , format              ) {
+  for (const mimeType of FORMATS) {
+    if (format !== 'auto' && !mimeType.startsWith('video/' + format)) continue;
+    if (!MediaRecorder.isTypeSupported(mimeType)) continue;
+    try {
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000, audioBitsPerSecond: 128_000 });
+      recorder.start();
+      return recorder;
+    } catch {
+      // Some browsers advertise a container but cannot encode this track combination.
+    }
+  }
+  throw new CoverTeaserError('unsupported');
+}
+
+/** Fast checks before allocating a decoder. Real file contents are checked by the browser. */
+function validateCover(cover      ) {
+  if (!cover?.size || cover.size > MAX_COVER_BYTES || !(COVER_TYPES.includes(cover.type) ||
+      (!cover.type && /\.(?:jpe?g|png|webp)$/i.test(cover.name)))) throw new CoverTeaserError('cover');
+}
+
+function validateAudio(audio      ) {
+  if (!audio?.size || audio.size > MAX_AUDIO_BYTES || !(audio.type.startsWith('audio/') ||
+      ((!audio.type || audio.type === 'video/mp4' || audio.type === 'video/webm') && AUDIO_FILENAME.test(audio.name)))) {
+    throw new CoverTeaserError('audio');
+  }
+}
+
+/** Call directly from a click or tap to let the browser start its audio context. */
+async function renderCoverTeaser({
+  cover, audio, signal = new AbortController().signal, onProgress = () => {}, format = 'auto',
+}             )                                                     {
+  if (signal.aborted) throw new CoverTeaserError('cancelled');
+  validateCover(cover);
+  validateAudio(audio);
+  if (!canRecord(format)) throw new CoverTeaserError('unsupported');
+
+  const image = new Image();
+  const player = document.createElement('audio');
+  const canvas = makeCanvas();
+  let context                          ;
+  let recorder                           ;
+  let canvasStream                         ;
+  let audioStream                         ;
+  let frame = 0;
+  let endTimer                                           ;
+  const urls           = [];
+  let stopped = false;
+  let interrupt                                     ;
+  const interrupted = new Promise       ((_, reject) => { interrupt = reject; });
+  const cancel = () => interrupt(new CoverTeaserError('cancelled'));
+  signal.addEventListener('abort', cancel, { once: true });
+  const deadline = setTimeout(() => interrupt(new CoverTeaserError('timeout')), 65_000);
+
+  try {
+    // Resume during the original click. Audio only feeds the recording stream.
+    context = new AudioContext();
+    const source = context.createMediaElementSource(player);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 256;
+    const destination = context.createMediaStreamDestination();
+    source.connect(analyser);
+    analyser.connect(destination);
+    audioStream = destination.stream;
+    const coverUrl = URL.createObjectURL(cover);
+    urls.push(coverUrl);
+    const audioUrl = URL.createObjectURL(audio);
+    urls.push(audioUrl);
+    image.src = coverUrl;
+    const metadata = new Promise      ((resolve, reject) => {
+      player.onloadedmetadata = () => resolve();
+      player.onerror = () => reject(new CoverTeaserError('audio'));
+    });
+    player.preload = 'auto';
+    player.src = audioUrl;
+    await Promise.race([interrupted, Promise.all([
+      context.resume().catch(() => { throw new CoverTeaserError('unsupported'); }),
+      image.decode().catch(() => { throw new CoverTeaserError('cover'); }), metadata,
+    ])]);
+    if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 40_000_000) {
+      throw new CoverTeaserError('cover');
+    }
+    // Local WebM files can report Infinity until playback ends.
+    if (!(player.duration > 0)) throw new CoverTeaserError('audio');
+    const duration = Math.min(MAX_SECONDS, player.duration);
+    const draw = framePainter(canvas, image, analyser);
+    draw(0);
+    canvasStream = canvas.captureStream(FPS);
+    if (!canvasStream.getVideoTracks().length || !audioStream.getAudioTracks().length) throw new CoverTeaserError('unsupported');
+    recorder = startRecorder(new MediaStream([...canvasStream.getVideoTracks(), ...audioStream.getAudioTracks()]), format);
+    const active = recorder;
+    const output = new Promise      ((resolve, reject) => {
+      const chunks         = [];
+      active.ondataavailable = ({ data }) => { if (data.size) chunks.push(data); };
+      active.onerror = () => reject(new CoverTeaserError('encode'));
+      active.onstop = () => {
+        if (!chunks.length) reject(new CoverTeaserError('encode'));
+        else {
+          const type = (chunks[0] .type || active.mimeType).split(';')[0] .trim().toLowerCase();
+          if (!['video/mp4', 'video/webm'].includes(type) ||
+              (format !== 'auto' && type !== 'video/' + format)) {
+            reject(new CoverTeaserError('encode'));
+          } else resolve(new Blob(chunks, { type }));
+        }
+      };
+    });
+    player.onerror = () => interrupt(new CoverTeaserError('audio'));
+    const finish = () => {
+      if (stopped || active.state === 'inactive') return;
+      stopped = true;
+      player.pause();
+      active.stop();
+    };
+    player.onended = finish;
+    const checkEnd = () => {
+      if (stopped || active.state === 'inactive') return;
+      const remaining = duration - player.currentTime;
+      if (remaining <= 0.015) finish();
+      else endTimer = setTimeout(checkEnd, Math.max(20, remaining * 1000));
+    };
+    let nextFrame = 0;
+    const paint = (now        ) => {
+      if (stopped || active.state === 'inactive') return;
+      if (now >= nextFrame) {
+        // Keep the 24 fps phase even when the display refreshes at 60 Hz.
+        nextFrame = nextFrame && now - nextFrame < 1000 / FPS ? nextFrame + 1000 / FPS : now + 1000 / FPS;
+        const progress = Math.min(0.999, player.currentTime / duration);
+        try {
+          draw(progress);
+          onProgress(progress);
+        } catch {
+          interrupt(new CoverTeaserError('encode'));
+          return;
+        }
+      }
+      frame = requestAnimationFrame(paint);
+    };
+    draw(0);
+    frame = requestAnimationFrame(paint);
+    endTimer = setTimeout(checkEnd, duration * 1000);
+    const playback = Promise.resolve(player.play()).catch(() => { throw new CoverTeaserError('audio'); });
+    const [blob] = await Promise.race([interrupted, Promise.all([output, playback])]);
+    if (signal.aborted) throw new CoverTeaserError('cancelled');
+    onProgress(1);
+    return { blob, extension: blob.type === 'video/mp4' ? 'mp4' : 'webm' };
+  } catch (error) {
+    if (error instanceof CoverTeaserError) throw error;
+    throw new CoverTeaserError('encode');
+  } finally {
+    stopped = true;
+    clearTimeout(deadline);
+    clearTimeout(endTimer);
+    signal.removeEventListener('abort', cancel);
+    if (frame) cancelAnimationFrame(frame);
+    player.onloadedmetadata = null;
+    player.onended = null;
+    player.onerror = null;
+    player.pause();
+    if (recorder) {
+      recorder.ondataavailable = null;
+      recorder.onstop = null;
+      recorder.onerror = null;
+      if (recorder.state !== 'inactive') {
+        try { recorder.stop(); } catch { /* The encoder may already have stopped after a media error. */ }
+      }
+    }
+    canvasStream?.getTracks().forEach(track => track.stop());
+    audioStream?.getTracks().forEach(track => track.stop());
+    if (context && context.state !== 'closed') void context.close().catch(() => {});
+    player.removeAttribute('src');
+    player.load();
+    image.removeAttribute('src');
+    urls.forEach(url => URL.revokeObjectURL(url));
+  }
+}
+
+  // UI shared by the standalone file and the offline smoke test.
+const byId = id => document.getElementById(id);
+const words = {
+  ru: {
+    title:'Создай видеотизер', lead:'Выбери обложку и аудио. В ролик попадут первые 15 секунд или весь короткий файл.',
+    format:'Формат видео', auto:'Авто', create:'Собрать ролик', cancel:'Отменить', sample:'Взять тестовые файлы', clear:'Сбросить',
+    privacy:'Файлы остаются на устройстве. Используй материалы, на которые у тебя есть права.',
+    coverName:'Обложка', audioName:'Аудио', coverHint:'JPG, PNG, WebP · до 12 МБ', audioHint:'MP3, WAV, M4A и другие · до 64 МБ',
+    idle:'В режиме «Авто» браузер сначала пробует MP4, затем WebM.', preview:'Предпросмотр видео',
+    running:'Идёт запись. Оставь вкладку открытой и не сворачивай браузер.', example:'Готов тест на 2 секунды с тихим шумом. Нажми «Собрать ролик».',
+    ready:'Готово. Проверь видео и звук в плеере и сохрани файл.', save:'Скачать', export:'Экспорт', sec:'с',
+    cover:'Выбери корректную обложку JPG, PNG или WebP до 12 МБ и 40 мегапикселей.',
+    audio:'Не удалось прочитать аудио. Попробуй MP3 или WAV до 64 МБ.', cancelled:'Запись отменена. Можно начать заново.',
+    unsupported:'Этот браузер не поддерживает запись в выбранном формате. Попробуй «Авто», Chrome или Edge на компьютере.',
+    encode:'Не удалось записать видео. Попробуй другой формат или перезапусти браузер.', timeout:'Истекло время записи. Попробуй другой файл и оставь вкладку открытой.',
+    interrupted:'Запись прервана, потому что вкладка скрыта. Запусти запись ещё раз и оставь вкладку открытой.',
+    player:'Браузер не смог открыть результат. Попробуй проиграть скачанный файл или выбрать другой формат.'
+  },
+  en: {
+    title:'Make a video teaser', lead:'Pair a cover with the first 15 seconds of your audio. Shorter files play to the end.',
+    format:'Video format', auto:'Auto', create:'Create clip', cancel:'Cancel', sample:'Use test files', clear:'Reset',
+    privacy:'Your files stay on this device. Use media you have permission to share.',
+    coverName:'Cover image', audioName:'Audio track', coverHint:'JPG, PNG, WebP · up to 12 MB', audioHint:'MP3, WAV, M4A and more · up to 64 MB',
+    idle:'Auto tries MP4 first, then WebM.', preview:'Video preview', running:'Recording in real time. Keep this tab visible.',
+    example:'Two seconds of quiet test noise are ready. Select “Create clip”.', ready:'Done. Check the picture and sound in the player, then save the file.',
+    save:'Download', export:'Export', sec:'s', cover:'Choose a valid JPG, PNG or WebP under 12 MB and up to 40 megapixels.',
+    audio:'Cannot read this audio file. Try an MP3 or WAV up to 64 MB.', cancelled:'Recording cancelled. You can try again.',
+    unsupported:'Recording is unavailable in this format. Try Auto or open the file in desktop Chrome or Edge.',
+    encode:'Could not encode the video. Try another format or restart the browser.', timeout:'Recording timed out. Try another file and keep this tab visible.',
+    interrupted:'The tab was hidden. Restart recording and keep this tab visible.',
+    player:'The browser could not preview this file. Check the download in a media player or try another format.'
+  }
+};
+let lang = /^ru/i.test(navigator.language) ? 'ru' : 'en';
+let coverFile, audioFile, coverURL, resultURL, controller, resultFormat;
+let samplePending = false;
+let message = 'idle';
+let interruption = false;
+const art = byId('art'), video = byId('video'), format = byId('format');
+
+function present() {
+  const ui = words[lang];
+  const locked = Boolean(controller || samplePending);
+  const supported = canRecord(format.value);
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(node => { node.textContent = ui[node.dataset.i]; });
+  for (const code of ['ru', 'en']) byId(code).setAttribute('aria-pressed', String(lang === code));
+  for (const [field, file] of [['cover', coverFile], ['audio', audioFile]]) {
+    const input = byId(field);
+    input.setAttribute('aria-label', ui[field + 'Name']);
+    input.disabled = locked;
+    const label = input.parentElement;
+    label.classList.toggle('locked', locked);
+    label.classList.toggle('ready', Boolean(file));
+    label.querySelector('.plus').textContent = file ? '✓' : '+';
+    byId(field + 'Name').textContent = file ? file.name : ui[field + 'Name'];
+    byId(field + 'Hint').textContent = file ? ui[field + 'Name'] + ' · ' + (file.size / 1048576).toFixed(2) + ' MB' : ui[field + 'Hint'];
+  }
+  byId('sample').disabled = format.disabled = locked;
+  byId('clear').disabled = locked || !(coverFile || audioFile || resultURL);
+  byId('create').disabled = locked || !supported || !(coverFile && audioFile);
+  byId('create').hidden = Boolean(controller || resultURL);
+  byId('busy').hidden = !controller;
+  byId('download').hidden = !resultURL;
+  video.hidden = !resultURL;
+  art.hidden = Boolean(resultURL);
+  byId('saveLabel').textContent = ui.save + ' ' + (resultFormat || '').toUpperCase();
+  byId('duration').textContent = '≤ 15 ' + ui.sec;
+  byId('stage').setAttribute('aria-label', ui.preview);
+  video.setAttribute('aria-label', ui.preview);
+  art.setAttribute('aria-label', ui.preview);
+  byId('progress').setAttribute('aria-label', ui.export);
+  const code = !supported && !controller && !resultURL ? 'unsupported' : message;
+  byId('status').textContent = ui[code] || ui.encode;
+  byId('status').classList.toggle('error', !['idle','example','ready','running','cancelled'].includes(code));
+}
+
+// A geometric test card. All pixels are drawn locally.
+function testCard() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 720;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0,0,0,720);
+  sky.addColorStop(0,'#372681'); sky.addColorStop(.51,'#f49375'); sky.addColorStop(1,'#ffb777');
+  g.fillStyle=sky; g.fillRect(0,0,720,720);
+  g.fillStyle='#ffedb2'; g.beginPath(); g.arc(414,320,165,0,Math.PI*2); g.fill();
+  for(let i=0;i<80;i++) {
+    g.fillStyle='rgba(255,244,198,.65)';
+    g.fillRect((i*179+17)%720, (i*i*31+21)%181, (i%3)+1,(i%3)+1);
+  }
+  for(let k=0;k<8;k++) {
+    g.fillStyle=['#a35688','#83467e','#673477','#512a69','#3b285f','#2a2050','#1b173a','#121027'][k];
+    g.beginPath(); g.moveTo(0,720);
+    for(let x=0;x<=720;x+=3) {
+      const y=390+k*48+45*Math.sin(x/118+k*.89)+13*Math.cos(x/53-k*.75)+4*Math.cos(x/17+k);
+      g.lineTo(x,y);
+    }
+    g.lineTo(720,720); g.fill();
+  }
+  return c;
+}
+function preview(source) {
+  const picture = source || testCard();
+  const spectrum = {frequencyBinCount:128, getByteFrequencyData(a) {
+    for(let i=0;i<a.length;i++) a[i]=36+Math.floor(160*Math.abs(Math.sin(Math.log(i+1)*4.3)*Math.cos(i*.48)));
+  }};
+  framePainter(art,picture,spectrum)(0);
+}
+function releaseResult() {
+  if (!resultURL) return;
+  const old = resultURL;
+  resultURL = resultFormat = null;
+  video.pause();
+  video.removeAttribute('src'); video.load();
+  byId('download').removeAttribute('href');
+  URL.revokeObjectURL(old);
+}
+function showCover(file) {
+  if (coverURL) URL.revokeObjectURL(coverURL);
+  coverURL = null;
+  preview();
+  if (!file) return;
+  const picture = new Image();
+  const localURL = coverURL = URL.createObjectURL(file);
+  picture.onload = () => {
+    if (coverURL !== localURL) return;
+    if (picture.naturalWidth * picture.naturalHeight > 40000000) picture.onerror();
+    else preview(picture);
+  };
+  picture.onerror = () => {
+    if (coverURL !== localURL) return;
+    URL.revokeObjectURL(localURL); coverURL = null;
+    coverFile = null; message = 'cover';
+    present();
+  };
+  picture.src = localURL;
+}
+function choose(field) {
+  const input = byId(field);
+  const file = input.files[0];
+  if (!file || controller || samplePending) return;
+  input.value = '';
+  try {
+    if (field === 'cover') validateCover(file);
+    else validateAudio(file);
+  } catch (error) { message = error.code; present(); return; }
+  releaseResult();
+  message = 'idle';
+  if (field === 'cover') { coverFile = file; showCover(file); }
+  else audioFile = file;
+  present();
+}
+
+// Quiet, deterministic noise exercises the audio path without bundling any music.
+function testSound() {
+  const rate=44100, samples=rate*2;
+  const raw=new ArrayBuffer(44+samples*2);
+  const v=new DataView(raw);
+  function put(offset,text) { for(let i=0;i<text.length;i++) v.setUint8(offset+i,text.charCodeAt(i)); }
+  put(0,'RIFF'); v.setUint32(4,36+samples*2,true); put(8,'WAVEfmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true); v.setUint16(34,16,true); put(36,'data'); v.setUint32(40,samples*2,true);
+  let seed=9034, smooth=0;
+  for(let i=0;i<samples;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    smooth=.7*smooth+.3*(seed/2147483648-1);
+    v.setInt16(44+i*2,smooth*3900*Math.sin(Math.PI*i/samples),true);
+  }
+  return new File([raw],'test-noise.wav',{type:'audio/wav'});
+}
+async function example() {
+  if (controller || samplePending) return;
+  samplePending=true; present();
+  try {
+    const png=await new Promise(resolve => testCard().toBlob(resolve, 'image/png'));
+    if(!png) throw Error();
+    const c=new File([png],'test-cover.png',{type:'image/png'}), a=testSound();
+    releaseResult(); coverFile=c; audioFile=a; showCover(c); message='example';
+  } catch { message='encode'; }
+  finally { samplePending=false; present(); }
+}
+function setProgress(fraction) {
+  byId('progress').value=fraction;
+  byId('percent').textContent=Math.floor(100*fraction)+'%';
+}
+async function create() {
+  if (controller || samplePending || !coverFile || !audioFile) return;
+  releaseResult(); interruption=false;
+  const job=controller=new AbortController();
+  setProgress(0); message='running'; present();
+  try {
+    const {blob,extension}=await renderCoverTeaser({
+      cover:coverFile, audio:audioFile, format:format.value, signal:job.signal, onProgress:setProgress
+    });
+    if (job.signal.aborted) throw new CoverTeaserError('cancelled');
+    resultURL=URL.createObjectURL(blob);
+    resultFormat=extension;
+    video.src=resultURL;
+    const save=byId('download');
+    save.href=resultURL;
+    save.download='cover-teaser.'+extension;
+    message='ready';
+  } catch(error) {
+    message=interruption ? 'interrupted' : error instanceof CoverTeaserError ? error.code : 'encode';
+  } finally { controller=null; present(); }
+}
+byId('en').onclick=() => {lang='en';present();};
+byId('ru').onclick=() => {lang='ru';present();};
+byId('cover').onchange=()=>choose('cover');
+byId('audio').onchange=()=>choose('audio');
+format.onchange=()=>{releaseResult();message='idle';present();};
+byId('create').onclick=create;
+byId('sample').onclick=example;
+byId('cancel').onclick=()=>controller?.abort();
+byId('clear').onclick=()=>{
+  releaseResult(); coverFile=audioFile=null; showCover(null);
+  format.value='auto'; message='idle'; present();
+};
+video.onerror=()=>{ if (resultURL) {message='player';present();} };
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden && controller) { interruption=true;controller.abort(); }
+});
+window.addEventListener('pagehide',event=>{
+  if (event.persisted) return;
+  controller?.abort(); releaseResult();
+  if (coverURL) URL.revokeObjectURL(coverURL);
+});
+preview();
+present();
+
+  })();
+  </script>
+</body>
+</html>

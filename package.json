@@ -1,0 +1,22 @@
+{
+  "name": "cover-teaser",
+  "description": "Render a portrait teaser from a local cover and audio file in a browser.",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/cover-teaser.ts",
+      "import": "./dist/cover-teaser.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node tools/build.mjs && node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}
